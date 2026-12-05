@@ -1,43 +1,36 @@
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anonymous Chat</title>
+<title>Anonymous Chat ❤️</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#b90020;padding:22px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:8px 0 0}
-main{max-width:600px;margin:25px auto;padding:18px}
-.card{background:#1d1d1d;border:1px solid #444;border-radius:18px;padding:20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h2{color:#ff304d}
-select,button,input{font-size:16px;border-radius:12px;padding:13px}
-select{background:#222;color:white;border:1px solid #555}
-#messages{height:48vh;min-height:250px;overflow-y:auto;padding:10px;background:#111;border-radius:12px;margin:15px 0}
-.msg{background:#292929;padding:12px;margin:9px 0;border-radius:12px;overflow-wrap:anywhere}
-.msg small{display:block;color:#ff5269;margin-bottom:5px}
-form{display:flex;gap:8px}
-input{min-width:0;flex:1;background:#292929;color:white;border:1px solid #555}
-button{background:#d00028;color:white;border:0;font-weight:bold;cursor:pointer}
+header{background:#bd0026;padding:22px;text-align:center}
+header h1{margin:0;font-size:27px}
+main{max-width:650px;margin:25px auto;padding:15px}
+.panel{background:#1d1d1d;border:1px solid #333;border-radius:16px;padding:18px;margin-bottom:15px}
+button{background:#c00028;color:white;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
-#status{color:#bbb;font-size:13px;margin-top:12px}
-footer{text-align:center;color:#888;padding:20px}
+select,input{width:100%;padding:13px;border-radius:9px;border:1px solid #555;background:#292929;color:white;font-size:16px;margin:8px 0}
+#messages{height:350px;overflow-y:auto;background:#111;border-radius:10px;padding:12px;margin:12px 0}
+.msg{background:#292929;padding:10px 13px;border-radius:12px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#a90025;margin-left:auto}
+.small{color:#bbb;font-size:13px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.row button{white-space:nowrap}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<header>
-<h1>❤️ Anonymous Chat</h1>
-<p id="subtitle">Talk freely. Stay anonymous.</p>
-</header>
+<header><h1>❤️ Anonymous Chat</h1><p id="subtitle">Meet new people anonymously</p></header>
 <main>
-<div class="card">
-<div class="top">
-<h2 id="welcome">Welcome to chat!</h2>
-<select id="language">
+<div class="panel">
+<label id="languageLabel">Language</label>
+<select id="language" onchange="changeLanguage()">
 <option value="en">English</option>
 <option value="fr">Français</option>
 <option value="ar">العربية</option>
@@ -50,122 +43,206 @@ footer{text-align:center;color:#888;padding:20px}
 <option value="ru">Русский</option>
 </select>
 </div>
-<div id="messages"><div class="msg">❤️ Welcome! Start a conversation.</div></div>
-<form id="chatForm">
-<input id="messageInput" placeholder="Write your message..." maxlength="500" required>
-<button id="sendButton" type="submit">Send</button>
-</form>
-<p id="status">Connecting...</p>
+<div class="panel">
+<h2 id="title">🎲 Random Chat</h2>
+<p id="description">Find a stranger and start chatting!</p>
+<button id="startBtn" onclick="startRandomChat()" style="width:100%">🎲 Find someone</button>
+<button id="nextBtn" onclick="startRandomChat()" class="hidden" style="width:100%;margin-top:10px">➡️ Next person</button>
+<button id="stopBtn" onclick="stopChat()" class="hidden" style="width:100%;margin-top:10px;background:#555">✖ Leave chat</button>
+<div id="status">Connecting...</div>
 </div>
+<div id="chatPanel" class="panel hidden">
+<h3 id="chatTitle">💬 Your conversation</h3>
+<div id="messages"></div>
+<div class="row">
+<input id="messageInput" maxlength="1000" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button id="sendBtn" onclick="sendMessage()">Send</button>
+</div>
+</div>
+<p class="small" style="text-align:center">Be respectful. Never share private information.</p>
 </main>
-<footer>Anonymous Chat ❤️ Free chat for everyone</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyCQxP_52wemRR0jlar74WPrEu8cyWTtWaA",
-  authDomain: "question-5ad1d.firebaseapp.com",
-  projectId: "question-5ad1d",
-  storageBucket: "question-5ad1d.firebasestorage.app",
-  messagingSenderId: "143924357990",
-  appId: "1:143924357990:web:4004544754901b4bfb36a7"
+apiKey:"AIzaSyCQpX_52wemRR0jlar74WPrEu8cyWTtWaA",
+authDomain:"question-5ad1d.firebaseapp.com",
+projectId:"question-5ad1d",
+storageBucket:"question-5ad1d.firebasestorage.app",
+messagingSenderId:"143924357990",
+appId:"1:143924357990:web:4004544754901b4bfb36a7"
 };
 
-const translations = {
-en:["Welcome to chat!","Talk freely. Stay anonymous.","Write your message...","Send","Connecting...","Connected ❤️","Connection error","Message not sent"],
-fr:["Bienvenue au chat !","Discutez librement. Restez anonyme.","Écrivez votre message...","Envoyer","Connexion...","Connecté ❤️","Erreur de connexion","Message non envoyé"],
-ar:["أهلاً بك في الدردشة!","تحدث بحرية وابق مجهولاً.","اكتب رسالتك...","إرسال","جاري الاتصال...","تم الاتصال ❤️","خطأ في الاتصال","لم يتم إرسال الرسالة"],
-tn:["مرحبا بيك في الدردشة!","احكي براحتك وخليك مجهول.","اكتب رسالتك...","إرسال","جاري الاتصال...","اتصلت بنجاح ❤️","مشكلة في الاتصال","الرسالة ما تبعثتش"],
-es:["¡Bienvenido al chat!","Habla libremente. Sé anónimo.","Escribe tu mensaje...","Enviar","Conectando...","Conectado ❤️","Error de conexión","Mensaje no enviado"],
-de:["Willkommen im Chat!","Sprich frei. Bleib anonym.","Nachricht schreiben...","Senden","Verbinden...","Verbunden ❤️","Verbindungsfehler","Nachricht nicht gesendet"],
-it:["Benvenuto nella chat!","Parla liberamente. Resta anonimo.","Scrivi il tuo messaggio...","Invia","Connessione...","Connesso ❤️","Errore di connessione","Messaggio non inviato"],
-pt:["Bem-vindo ao chat!","Converse livremente. Fique anônimo.","Escreva sua mensagem...","Enviar","Conectando...","Conectado ❤️","Erro de conexão","Mensagem não enviada"],
-tr:["Sohbete hoş geldin!","Özgürce konuş, anonim kal.","Mesajını yaz...","Gönder","Bağlanıyor...","Bağlandı ❤️","Bağlantı hatası","Mesaj gönderilemedi"],
-ru:["Добро пожаловать в чат!","Общайтесь свободно и анонимно.","Введите сообщение...","Отправить","Подключение...","Подключено ❤️","Ошибка соединения","Сообщение не отправлено"]
-};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
 
-const language=document.getElementById("language");
-const messages=document.getElementById("messages");
-const input=document.getElementById("messageInput");
-const form=document.getElementById("chatForm");
-const sendButton=document.getElementById("sendButton");
-const statusText=document.getElementById("status");
 let currentUser=null;
-let db=null;
+let roomId=null;
+let queueListener=null;
+let messagesListener=null;
+let matchTimer=null;
+let busy=false;
 
-function t(i){return translations[language.value][i]}
+const words={
+en:{subtitle:"Meet new people anonymously",language:"Language",title:"🎲 Random Chat",description:"Find a stranger and start chatting!",find:"🎲 Find someone",next:"➡️ Next person",leave:"✖ Leave chat",waiting:"Looking for someone...",connected:"Connected ❤️",chat:"💬 Your conversation",placeholder:"Write a message...",send:"Send",connecting:"Connecting...",error:"Something went wrong. Please try again.",joined:"Stranger found! Say hello 👋",left:"You left the chat."},
+fr:{subtitle:"Rencontrez des gens anonymement",language:"Langue",title:"🎲 Chat aléatoire",description:"Trouvez une personne et discutez !",find:"🎲 Trouver quelqu'un",next:"➡️ Personne suivante",leave:"✖ Quitter",waiting:"Recherche d'une personne...",connected:"Connecté ❤️",chat:"💬 Votre conversation",placeholder:"Écrire un message...",send:"Envoyer",connecting:"Connexion...",error:"Une erreur est survenue.",joined:"Personne trouvée ! Dites bonjour 👋",left:"Vous avez quitté la discussion."},
+ar:{subtitle:"تعرّف على أشخاص مجهولين",language:"اللغة",title:"🎲 دردشة عشوائية",description:"ابحث عن شخص وابدأ الدردشة!",find:"🎲 ابحث عن شخص",next:"➡️ شخص آخر",leave:"✖ غادر الدردشة",waiting:"نبحث عن شخص...",connected:"متصل ❤️",chat:"💬 محادثتك",placeholder:"اكتب رسالة...",send:"إرسال",connecting:"جاري الاتصال...",error:"حدث خطأ. حاول مرة أخرى.",joined:"وجدنا شخصاً! قل مرحباً 👋",left:"غادرت الدردشة."},
+tn:{subtitle:"Taaref 3la 3bed jدد",language:"El logha",title:"🎲 Dardcha 3achwa2iya",description:"Lawwej 3la chkoun w ebda ahki!",find:"🎲 Lawwej 3la chkoun",next:"➡️ Echkhess elli ba3dou",leave:"✖ O5rej",waiting:"Nlawjoulek 3la chkoun...",connected:"Connecté ❤️",chat:"💬 Dardchtik",placeholder:"Ekteb message...",send:"Eb3ath",connecting:"Connexion...",error:"Sar ghalta. 3awed jareb.",joined:"L9ina chkoun! 9ollou Salem 👋",left:"Kharajt mel dardcha."},
+es:{subtitle:"Conoce gente anónimamente",language:"Idioma",title:"🎲 Chat aleatorio",description:"¡Encuentra a alguien y charla!",find:"🎲 Buscar persona",next:"➡️ Siguiente persona",leave:"✖ Salir",waiting:"Buscando a alguien...",connected:"Conectado ❤️",chat:"💬 Tu conversación",placeholder:"Escribe un mensaje...",send:"Enviar",connecting:"Conectando...",error:"Ocurrió un error.",joined:"¡Persona encontrada! Saluda 👋",left:"Saliste del chat."},
+de:{subtitle:"Lerne anonym neue Leute kennen",language:"Sprache",title:"🎲 Zufälliger Chat",description:"Finde jemanden zum Chatten!",find:"🎲 Person finden",next:"➡️ Nächste Person",leave:"✖ Verlassen",waiting:"Suche jemanden...",connected:"Verbunden ❤️",chat:"💬 Dein Gespräch",placeholder:"Nachricht schreiben...",send:"Senden",connecting:"Verbinden...",error:"Ein Fehler ist aufgetreten.",joined:"Person gefunden! Sag Hallo 👋",left:"Chat verlassen."},
+it:{subtitle:"Conosci persone in anonimo",language:"Lingua",title:"🎲 Chat casuale",description:"Trova qualcuno e inizia a chattare!",find:"🎲 Trova qualcuno",next:"➡️ Prossima persona",leave:"✖ Esci",waiting:"Ricerca in corso...",connected:"Connesso ❤️",chat:"💬 La tua conversazione",placeholder:"Scrivi un messaggio...",send:"Invia",connecting:"Connessione...",error:"Si è verificato un errore.",joined:"Persona trovata! Saluta 👋",left:"Hai lasciato la chat."},
+pt:{subtitle:"Conheça pessoas anonimamente",language:"Idioma",title:"🎲 Chat aleatório",description:"Encontre alguém para conversar!",find:"🎲 Encontrar alguém",next:"➡️ Próxima pessoa",leave:"✖ Sair",waiting:"Procurando alguém...",connected:"Conectado ❤️",chat:"💬 Sua conversa",placeholder:"Escreva um mensagem...",send:"Enviar",connecting:"Conectando...",error:"Ocorreu um erro.",joined:"Pessoa encontrada! Diga olá 👋",left:"Você saiu do chat."},
+tr:{subtitle:"Anonim olarak yeni insanlarla tanış",language:"Dil",title:"🎲 Rastgele Sohbet",description:"Birini bul ve sohbet et!",find:"🎲 Birini bul",next:"➡️ Sonraki kişi",leave:"✖ Ayrıl",waiting:"Birisi aranıyor...",connected:"Bağlandı ❤️",chat:"💬 Sohbetin",placeholder:"Mesaj yaz...",send:"Gönder",connecting:"Bağlanıyor...",error:"Bir hata oluştu.",joined:"Birisi bulundu! Merhaba de 👋",left:"Sohbetten ayrıldın."},
+ru:{subtitle:"Знакомьтесь анонимно",language:"Язык",title:"🎲 Случайный чат",description:"Найдите собеседника!",find:"🎲 Найти человека",next:"➡️ Следующий",leave:"✖ Выйти",waiting:"Ищем собеседника...",connected:"Подключено ❤️",chat:"💬 Ваш разговор",placeholder:"Напишите сообщение...",send:"Отправить",connecting:"Подключение...",error:"Произошла ошибка.",joined:"Собеседник найден! Поздоровайтесь 👋",left:"Вы покинули чат."}
+};
+
+function t(key){
+return (words[document.getElementById("language").value]||words.en)[key]||words.en[key];
+}
 
 function changeLanguage(){
- document.getElementById("welcome").textContent=t(0);
- document.getElementById("subtitle").textContent=t(1);
- input.placeholder=t(2);
- sendButton.textContent=t(3);
- statusText.textContent=currentUser?t(5):t(4);
-}
-language.addEventListener("change",changeLanguage);
-
-function startChat(){
- db.collection("messages").orderBy("createdAt","asc").limitToLast(100)
- .onSnapshot(snapshot=>{
-  messages.innerHTML="";
-  snapshot.forEach(doc=>{
-   const data=doc.data();
-   if(typeof data.text!=="string")return;
-   const item=document.createElement("div");
-   item.className="msg";
-   const sender=document.createElement("small");
-   sender.textContent=data.uid===currentUser.uid?"You":"Anonymous";
-   const content=document.createElement("div");
-   content.textContent=data.text;
-   item.appendChild(sender);
-   item.appendChild(content);
-   messages.appendChild(item);
-  });
-  messages.scrollTop=messages.scrollHeight;
-  statusText.textContent=t(5);
- },error=>{
-  console.error(error);
-  statusText.textContent=t(6);
- });
+const map={languageLabel:"language",startBtn:"find",nextBtn:"next",stopBtn:"leave",chatTitle:"chat",sendBtn:"send"};
+["subtitle","languageLabel","title","description","startBtn","nextBtn","stopBtn","chatTitle","sendBtn"].forEach(id=>{
+const el=document.getElementById(id);
+if(el)el.textContent=t(map[id]||id);
+});
+document.getElementById("messageInput").placeholder=t("placeholder");
 }
 
-async function startApp(){
- try{
-  firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();
-  await firebase.auth().signInAnonymously();
-  currentUser=firebase.auth().currentUser;
-  startChat();
- }catch(error){
-  console.error(error);
-  statusText.textContent=t(6);
- }
-}
+function setStatus(key){document.getElementById("status").textContent=t(key);}
 
-form.addEventListener("submit",async event=>{
- event.preventDefault();
- const text=input.value.trim();
- if(!text||!currentUser||!db)return;
- sendButton.disabled=true;
- try{
-  await db.collection("messages").add({
-   text:text,
-   uid:currentUser.uid,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  input.value="";
- }catch(error){
-  console.error(error);
-  statusText.textContent=t(7);
- }finally{
-  sendButton.disabled=false;
- }
+auth.signInAnonymously().then(result=>{
+currentUser=result.user;
+setStatus("connected");
+}).catch(error=>{
+console.error(error);
+setStatus("error");
 });
 
+async function startRandomChat(){
+if(!currentUser||busy)return;
+busy=true;
+clearListeners();
+roomId=null;
+document.getElementById("messages").innerHTML="";
+document.getElementById("chatPanel").classList.add("hidden");
+document.getElementById("startBtn").classList.add("hidden");
+document.getElementById("nextBtn").classList.add("hidden");
+document.getElementById("stopBtn").classList.remove("hidden");
+setStatus("waiting");
+
+const myRef=db.collection("waiting").doc(currentUser.uid);
+try{
+await myRef.set({uid:currentUser.uid,status:"waiting",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+queueListener=myRef.onSnapshot(doc=>{
+if(!doc.exists)return;
+const data=doc.data();
+if(data.status==="matched"&&data.roomId&&roomId!==data.roomId){
+roomId=data.roomId;
+clearInterval(matchTimer);
+busy=false;
+setStatus("joined");
+document.getElementById("chatPanel").classList.remove("hidden");
+document.getElementById("nextBtn").classList.remove("hidden");
+listenToMessages(roomId);
+}
+});
+matchTimer=setInterval(tryMatch,2000);
+await tryMatch();
+}catch(error){
+console.error(error);
+busy=false;
+setStatus("error");
+document.getElementById("startBtn").classList.remove("hidden");
+}
+}
+
+async function tryMatch(){
+if(!currentUser||roomId)return;
+try{
+const snapshot=await db.collection("waiting").where("status","==","waiting").limit(10).get();
+for(const candidate of snapshot.docs){
+if(candidate.id===currentUser.uid)continue;
+const myRef=db.collection("waiting").doc(currentUser.uid);
+const otherRef=db.collection("waiting").doc(candidate.id);
+const newRoom=db.collection("rooms").doc();
+const matched=await db.runTransaction(async transaction=>{
+const mine=await transaction.get(myRef);
+const other=await transaction.get(otherRef);
+if(!mine.exists||!other.exists)return false;
+if(mine.data().status!=="waiting"||other.data().status!=="waiting")return false;
+transaction.set(newRoom,{members:[currentUser.uid,candidate.id],status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+transaction.update(myRef,{status:"matched",roomId:newRoom.id});
+transaction.update(otherRef,{status:"matched",roomId:newRoom.id});
+return true;
+});
+if(matched)return;
+}
+}catch(error){console.error("Matching:",error);}
+}
+
+function listenToMessages(id){
+if(messagesListener)messagesListener();
+messagesListener=db.collection("rooms").doc(id).collection("messages").orderBy("createdAt","asc").limit(100).onSnapshot(snapshot=>{
+const box=document.getElementById("messages");
+box.innerHTML="";
+snapshot.forEach(doc=>{
+const data=doc.data();
+const div=document.createElement("div");
+div.className="msg"+(data.uid===currentUser.uid?" mine":"");
+div.textContent=(data.uid===currentUser.uid?"You: ":"Anonymous: ")+data.text;
+box.appendChild(div);
+});
+box.scrollTop=box.scrollHeight;
+},error=>{
+console.error(error);
+setStatus("error");
+});
+}
+
+async function sendMessage(){
+const input=document.getElementById("messageInput");
+const text=input.value.trim();
+if(!text||!roomId||!currentUser)return;
+document.getElementById("sendBtn").disabled=true;
+try{
+await db.collection("rooms").doc(roomId).collection("messages").add({
+text:text,uid:currentUser.uid,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+input.value="";
+}catch(error){
+console.error(error);
+setStatus("error");
+}
+document.getElementById("sendBtn").disabled=false;
+}
+
+function clearListeners(){
+if(queueListener){queueListener();queueListener=null;}
+if(messagesListener){messagesListener();messagesListener=null;}
+if(matchTimer){clearInterval(matchTimer);matchTimer=null;}
+}
+
+async function stopChat(){
+clearListeners();
+const oldRoom=roomId;
+roomId=null;
+busy=false;
+try{
+if(currentUser)await db.collection("waiting").doc(currentUser.uid).delete();
+if(oldRoom)await db.collection("rooms").doc(oldRoom).update({status:"ended"});
+}catch(error){console.log(error);}
+document.getElementById("chatPanel").classList.add("hidden");
+document.getElementById("stopBtn").classList.add("hidden");
+document.getElementById("nextBtn").classList.add("hidden");
+document.getElementById("startBtn").classList.remove("hidden");
+setStatus("left");
+}
 changeLanguage();
-startApp();
 </script>
 </body>
 </html>
